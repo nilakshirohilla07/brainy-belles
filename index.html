@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Open Mock Test Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ✅ Added ID -->
+<div class="main-container" id="examSelection">
+
+    <div class="left-section">
+        <h1>🚀 Open Mock Test Platform</h1>
+        <p>Select your exam and start your preparation smartly.</p>
+    </div>
+
+    <div class="exam-cards">
+
+        <!-- cards already work as buttons -->
+        <div class="card" onclick="startExam('JEE')">
+            <h2>JEE</h2>
+            <p>Engineering Entrance Exam</p>
+        </div>
+
+        <div class="card" onclick="startExam('NEET')">
+            <h2>NEET</h2>
+            <p>Medical Entrance Exam</p>
+        </div>
+
+        <div class="card" onclick="startExam('SSC')">
+            <h2>SSC CGL</h2>
+            <p>Government Job Exam</p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Test Area - Professional layout: question left, palette right -->
+<div id="testArea" style="display:none;">
+    <div class="topBar">
+        <h3 id="examTitle"></h3>
+        <div class="topBar-timers">
+            <span id="questionTimerWrap" style="display:none;"><span id="questionTimer">Question: 2:00</span></span>
+            <span id="timer">Paper: 60:00</span>
+        </div>
+    </div>
+    <div class="testArea-inner">
+        <!-- Left: Question + options (main content) -->
+        <div class="question-panel">
+            <div class="question-block">
+                <h2 id="question"></h2>
+                <div id="options"></div>
+            </div>
+            <div class="nav-buttons">
+                <button type="button" id="markReviewBtn" onclick="toggleMarkForReview()">Mark for Review</button>
+                <button type="button" onclick="prevQuestion()">Previous</button>
+                <button type="button" id="nextBtn" onclick="nextQuestion()">Next</button>
+                <button type="button" id="submitBtn" onclick="submitTest()" style="display:none;">Submit Test</button>
+            </div>
+        </div>
+        <!-- Right: Question palette sidebar -->
+        <div class="palette-panel">
+            <div class="palette-label">Question Palette</div>
+            <div id="palette"></div>
+        </div>
+    </div>
+</div>
+<!-- Mock Test Analysis (shown after submit) -->
+<div id="analysisArea" class="analysis-wrap" style="display:none;">
+    <div class="analysis-container">
+        <h1 class="analysis-main-title">Mock Test Analysis</h1>
+        <p class="analysis-subtitle" id="analysisExamLabel"></p>
+        <!-- Gamification: Streak, Level, XP -->
+        <div class="gamification-strip">
+            <div class="g-stats">
+                <div class="g-stat streak-box">
+                    <span class="g-icon">🔥</span>
+                    <span class="g-value" id="streakValue">0</span>
+                    <span class="g-label">Improvement streak</span>
+                </div>
+                <div class="g-stat level-box">
+                    <span class="g-value" id="levelValue">1</span>
+                    <span class="g-label" id="levelTitle">Starter</span>
+                </div>
+                <div class="g-stat xp-box">
+                    <div class="xp-bar-wrap">
+                        <div class="xp-bar-fill" id="xpBarFill"></div>
+                    </div>
+                    <span class="g-label"><span id="xpCurrent">0</span> / <span id="xpNext">100</span> XP</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Mission -->
+        <div class="analysis-card daily-mission-card">
+            <h3>📋 Today's Mission</h3>
+            <p class="mission-text" id="dailyMissionText"></p>
+            <div class="mission-tasks" id="dailyMissionTasks"></div>
+            <div class="mission-xp">Complete tasks to earn bonus XP!</div>
+        </div>
+        <!-- Weak Topic Slayer Badges -->
+        <div class="analysis-card badges-card" id="badgesCard">
+            <h3>🏆 Weak Topics Slayer Badges</h3>
+            <p class="badges-desc">Earned when you improve a weak area</p>
+            <div id="badgesContainer" class="badges-list"></div>
+        </div>
+
+        <!-- XP Actions (effort-based) -->
+        <div class="analysis-card xp-actions-card">
+            <h3>⭐ Earn XP (Effort-based)</h3>
+            <p class="xp-desc">Rewards for consistency and follow-through</p>
+            <div class="xp-actions">
+                <button type="button" class="xp-btn" id="btnReviewedMistakes" onclick="claimXP('review')">I reviewed my mistakes (+20 XP)</button>
+                <button type="button" class="xp-btn" id="btnFollowedPlan" onclick="claimXP('plan')">I followed today's plan step (+30 XP)</button>
+            </div>
+        </div>
+        <!-- Selection Probability Meter -->
+        <div class="probability-card">
+            <h3>Selection Probability Meter</h3>
+            <p class="probability-desc">Based on your average score, accuracy, consistency & improvement rate</p>
+            <div class="probability-meter-wrap">
+                <div class="probability-meter-fill" id="probabilityMeterFill"></div>
+                <span class="probability-value" id="probabilityValue">0%</span>
+                <span class="meter-ref meter-ref-38" title="Risk zone">|</span>
+                <span class="meter-ref meter-ref-54" title="Improve speed">|</span>
+                <span class="meter-ref meter-ref-72" title="On track">|</span>
+            </div>
+            <div class="probability-ref-labels">
+                <span class="ref-label ref-red">38% Risk zone</span>
+                <span class="ref-label ref-yellow">54% Improve speed</span>
+                <span class="ref-label ref-green">72% On track</span>
+            </div>
+            <p class="probability-label" id="probabilityLabel">Current selection chance</p>
+        </div>
+        <!-- Competitive Reality Simulator -->
+        <div class="analysis-card competitive-card">
+            <h3>Competitive Reality Simulator</h3>
+            <p class="competitive-result" id="competitiveResult">Today you performed better than 72% of serious aspirants.</p>
+            <div class="competitive-stats" id="competitiveStats"></div>
+        </div>
+
+        <!-- AI Motivational Engine -->
+        <div class="analysis-card motivational-card">
+            <h3>AI Motivational Engine</h3>
+            <p class="motivational-quote" id="motivationalQuote"></p>
+            <p class="motivational-sub" id="motivationalSub"></p>
+        </div>
+
+        <!-- Summary & Rank -->
+        <div class="analysis-row">
+            <div class="analysis-card summary-card">
+                <h3>Result Summary</h3>
+                <div class="summary-stats" id="summaryStats"></div>
+            </div>
+            <div class="analysis-card rank-card">
+                <h3>Your Rank</h3>
+                <p class="rank-value" id="rankValue">--</p>
+                <p class="rank-desc" id="rankDesc"></p>
+            </div>
+        </div>
+
+        <!-- Weak Topics Heatmap -->
+        <div class="analysis-card heatmap-card">
+            <h3>Topic-wise Performance (Heatmap)</h3>
+            <p class="heatmap-legend"><span class="leg strong"></span> Strong &nbsp; <span class="leg average"></span> Average &nbsp; <span class="leg weak"></span> Weak</p>
+            <div id="heatmapContainer" class="heatmap-grid"></div>
+        </div>
+
+        <!-- Weakest Subject Highlight -->
+        <div class="analysis-card weakest-card" id="weakestCard">
+            <h3>Weakest Subject</h3>
+            <div id="weakestSubjectContent"></div>
+        </div>
+
+        <!-- Similar Practice Questions (Weak Topics) -->
+        <div class="analysis-card practice-card">
+            <h3>Similar Practice Questions (Weak Topics)</h3>
+            <p class="practice-desc">Practice these to improve your weak areas instantly.</p>
+            <div id="practiceQuestionsContainer"></div>
+        </div>
+
+        <!-- Time per question & Time Management -->
+        <div class="analysis-row">
+            <div class="analysis-card time-card">
+                <h3>Time Spent per Question</h3>
+                <div id="timePerQuestionList" class="time-list"></div>
+            </div>
+            <div class="analysis-card time-mgmt-card">
+                <h3>Time Management Analysis</h3>
+                <div id="timeMgmtContent"></div>
+            </div>
+            </div>
+
+        <!-- Mistake Analysis -->
+        <div class="analysis-card mistake-card">
+            <h3>Mistake Analysis</h3>
+            <div id="mistakeAnalysisContent"></div>
+        </div>
+
+        <!-- Performance Graph (Score, Accuracy, Time Efficiency) -->
+        <div class="analysis-card graph-card">
+            <h3>Performance Trends</h3>
+            <p class="graph-legend"><span class="gl score"></span> Score trend &nbsp; <span class="gl accuracy"></span> Accuracy % &nbsp; <span class="gl time-eff"></span> Time efficiency %</p>
+            <div class="graph-wrap">
+                <canvas id="performanceGraph" width="800" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- 7-Day Improvement Plan -->
+        <div class="analysis-card plan-card">
+            <h3>Your 7-Day Auto Improvement Plan</h3>
+            <p class="plan-desc">Personalized plan based on your weak topics and time management.</p>
+            <div id="sevenDayPlanList" class="plan-list"></div>
+        </div>
+
+        <div class="analysis-actions">
+            <button type="button" class="btn-primary" onclick="backToHomeFromAnalysis()">Back to Home</button>
+        </div>
+    </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
